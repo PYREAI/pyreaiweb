@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PYRE — AI Automation Agency</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ember: #E8430A;
+    --glow: #FF6B35;
+    --bone: #F4EFE6;
+    --carbon: #0C0C0F;
+    --surface: #111115;
+    --ash: #4A4A56;
+    --mid: #6B6B7A;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--carbon);
+    color: var(--bone);
+    font-family: 'DM Mono', monospace;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    background: var(--ember);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, width 0.2s ease, height 0.2s ease, opacity 0.2s ease;
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(232,67,10,0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.12s ease, width 0.2s ease, height 0.2s ease;
+  }
+  .cursor.hover { width: 18px; height: 18px; }
+  .cursor-ring.hover { width: 56px; height: 56px; border-color: rgba(232,67,10,0.2); }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 48px;
+    mix-blend-mode: normal;
+  }
+  nav::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(12,12,15,0.95) 0%, transparent 100%);
+    pointer-events: none;
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 0.1em;
+    color: var(--bone);
+    position: relative;
+    z-index: 1;
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--ember); }
+  .nav-cta {
+    position: relative;
+    z-index: 1;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ember);
+    text-decoration: none;
+    border: 1px solid rgba(232,67,10,0.35);
+    padding: 10px 22px;
+    border-radius: 2px;
+    transition: all 0.25s ease;
+    background: transparent;
+  }
+  .nav-cta:hover {
+    background: var(--ember);
+    color: var(--carbon);
+    border-color: var(--ember);
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 120px 48px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* BG GRADIENT */
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 60% at 100% 0%, rgba(232,67,10,0.14) 0%, transparent 55%),
+      radial-gradient(ellipse 50% 40% at 0% 100%, rgba(232,67,10,0.06) 0%, transparent 50%),
+      var(--carbon);
+  }
+
+  /* GRID LINES */
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 80px 80px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 40%, transparent 100%);
+  }
+
+  /* EMBER PARTICLE */
+  .ember-particle {
+    position: absolute;
+    width: 2px; height: 2px;
+    background: var(--ember);
+    border-radius: 50%;
+    opacity: 0;
+    animation: float-up 6s infinite;
+  }
+  @keyframes float-up {
+    0% { opacity: 0; transform: translateY(0) translateX(0) scale(1); }
+    20% { opacity: 0.8; }
+    80% { opacity: 0.3; }
+    100% { opacity: 0; transform: translateY(-120px) translateX(20px) scale(0.3); }
+  }
+
+  /* HERO CONTENT */
+  .hero-content { position: relative; z-index: 2; max-width: 1100px; }
+
+  .hero-eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ember);
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    opacity: 0;
+    animation: fade-up 0.8s ease 0.2s forwards;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 40px; height: 1px;
+    background: var(--ember);
+  }
+
+  .hero-h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(72px, 12vw, 160px);
+    line-height: 0.88;
+    letter-spacing: 0.02em;
+    color: var(--bone);
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fade-up 0.9s ease 0.35s forwards;
+  }
+  .hero-h1 em {
+    font-style: normal;
+    color: var(--ember);
+    position: relative;
+    display: inline-block;
+  }
+  .hero-h1 em::after {
+    content: '';
+    position: absolute;
+    bottom: 8px; left: 0; right: 0;
+    height: 3px;
+    background: var(--ember);
+    opacity: 0.4;
+    transform: scaleX(0);
+    transform-origin: left;
+    animation: line-in 0.6s ease 1.2s forwards;
+  }
+  @keyframes line-in { to { transform: scaleX(1); } }
+
+  .hero-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: clamp(13px, 1.4vw, 16px);
+    color: rgba(244,239,230,0.5);
+    max-width: 520px;
+    line-height: 1.85;
+    margin-bottom: 56px;
+    opacity: 0;
+    letter-spacing: 0.04em;
+    animation: fade-up 0.9s ease 0.5s forwards;
+  }
+  .hero-sub strong {
+    color: var(--bone);
+    font-weight: 500;
+  }
+
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    opacity: 0;
+    animation: fade-up 0.9s ease 0.65s forwards;
+  }
+  .btn-primary {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--carbon);
+    background: var(--ember);
+    padding: 16px 36px;
+    border-radius: 2px;
+    text-decoration: none;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--glow);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s ease;
+  }
+  .btn-primary:hover::before { transform: scaleX(1); }
+  .btn-primary span { position: relative; z-index: 1; }
+
+  .hero-scroll {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ash);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hero-scroll::before {
+    content: '';
+    display: block;
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, transparent, var(--ash));
+  }
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* MARQUEE */
+  .marquee-wrap {
+    border-top: 1px solid rgba(255,255,255,0.06);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    overflow: hidden;
+    padding: 18px 0;
+    background: rgba(255,255,255,0.02);
+  }
+  .marquee-track {
+    display: flex;
+    gap: 0;
+    animation: marquee 22s linear infinite;
+    white-space: nowrap;
+  }
+  .marquee-item {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ash);
+    padding: 0 32px;
+    flex-shrink: 0;
+  }
+  .marquee-item span { color: var(--ember); margin-right: 32px; }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* SECTIONS */
+  section { padding: 120px 48px; }
+  .section-inner { max-width: 1100px; margin: 0 auto; }
+
+  .section-label {
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--ember);
+    margin-bottom: 56px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .section-label::after {
+    content: '';
+    display: block;
+    flex: 1;
+    height: 1px;
+    background: rgba(255,255,255,0.06);
+    max-width: 120px;
+  }
+
+  /* PROBLEM SECTION */
+  .problem { background: var(--carbon); }
+  .problem-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+  .problem-h {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(40px, 5vw, 68px);
+    line-height: 0.92;
+    letter-spacing: 0.02em;
+    color: var(--bone);
+    margin-bottom: 28px;
+  }
+  .problem-h em { font-style: normal; color: var(--ember); }
+  .problem-body {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    line-height: 1.85;
+    color: rgba(244,239,230,0.5);
+    letter-spacing: 0.04em;
+  }
+  .problem-body strong {
+    color: var(--bone);
+    font-weight: 500;
+  }
+  .pain-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .pain-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 20px 24px;
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 2px;
+    transition: border-color 0.25s ease, background 0.25s ease;
+    cursor: default;
+  }
+  .pain-item:hover {
+    border-color: rgba(232,67,10,0.25);
+    background: rgba(232,67,10,0.04);
+  }
+  .pain-num {
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    color: var(--ember);
+    margin-top: 3px;
+    flex-shrink: 0;
+  }
+  .pain-text {
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    color: rgba(244,239,230,0.6);
+    line-height: 1.6;
+  }
+  .pain-text strong { color: var(--bone); font-weight: 500; }
+
+  /* SERVICES */
+  .services { background: var(--surface); }
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+  .service-card {
+    padding: 44px 36px;
+    border: 1px solid rgba(255,255,255,0.05);
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s ease;
+    cursor: default;
+  }
+  .service-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--ember);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s ease;
+  }
+  .service-card:hover { border-color: rgba(232,67,10,0.2); }
+  .service-card:hover::before { transform: scaleX(1); }
+  .service-icon {
+    width: 40px; height: 40px;
+    margin-bottom: 28px;
+    opacity: 0.7;
+  }
+  .service-num {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--ember);
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+  .service-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 0.05em;
+    color: var(--bone);
+    margin-bottom: 16px;
+    line-height: 1;
+  }
+  .service-desc {
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--mid);
+    line-height: 1.75;
+  }
+
+  /* HOW IT WORKS */
+  .process { background: var(--carbon); }
+  .process-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .step {
+    padding: 48px 32px;
+    border-right: 1px solid rgba(255,255,255,0.06);
+    position: relative;
+  }
+  .step:last-child { border-right: none; }
+  .step-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 56px;
+    color: rgba(232,67,10,0.12);
+    line-height: 1;
+    margin-bottom: 20px;
+    letter-spacing: 0.02em;
+  }
+  .step-title {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--bone);
+    margin-bottom: 12px;
+  }
+  .step-body {
+    font-size: 12px;
+    letter-spacing: 0.03em;
+    color: var(--mid);
+    line-height: 1.75;
+  }
+  .step::after {
+    content: '→';
+    position: absolute;
+    right: -14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 16px;
+    color: rgba(232,67,10,0.3);
+    z-index: 1;
+  }
+  .step:last-child::after { display: none; }
+
+  /* CTA SECTION */
+  .cta-section {
+    background: var(--surface);
+    padding: 140px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(232,67,10,0.1) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .cta-inner { position: relative; z-index: 2; max-width: 700px; margin: 0 auto; }
+  .cta-h {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 8vw, 96px);
+    line-height: 0.9;
+    letter-spacing: 0.02em;
+    color: var(--bone);
+    margin-bottom: 24px;
+  }
+  .cta-h em { font-style: normal; color: var(--ember); }
+  .cta-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: rgba(244,239,230,0.45);
+    line-height: 1.85;
+    margin-bottom: 48px;
+    max-width: 480px;
+    letter-spacing: 0.04em;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* CONTACT FORM */
+  .form-wrap {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 4px;
+    padding: 44px;
+    text-align: left;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+  .form-label {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ash);
+    display: block;
+    margin-bottom: 8px;
+  }
+  .form-input, .form-textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 2px;
+    padding: 14px 16px;
+    color: var(--bone);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    outline: none;
+    transition: border-color 0.2s ease;
+    margin-bottom: 20px;
+  }
+  .form-input:focus, .form-textarea:focus {
+    border-color: rgba(232,67,10,0.4);
+  }
+  .form-input::placeholder, .form-textarea::placeholder {
+    color: var(--ash);
+  }
+  .form-textarea { resize: vertical; min-height: 120px; }
+  .form-submit {
+    width: 100%;
+    background: var(--ember);
+    color: var(--carbon);
+    border: none;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 16px;
+    border-radius: 2px;
+    cursor: none;
+    transition: background 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .form-submit:hover { background: var(--glow); }
+  .form-success {
+    display: none;
+    text-align: center;
+    padding: 24px;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ember);
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 40px 48px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 0.1em;
+    color: var(--bone);
+    opacity: 0.5;
+  }
+  .footer-logo span { color: var(--ember); opacity: 1; }
+  .footer-copy {
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ash);
+  }
+  .footer-link {
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ash);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .footer-link:hover { color: var(--ember); }
+
+  /* SCROLL REVEAL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.vis { opacity: 1; transform: none; }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 20px 24px; }
+    .hero { padding: 0 24px 60px; }
+    section { padding: 80px 24px; }
+    .problem-grid { grid-template-columns: 1fr; gap: 48px; }
+    .services-grid { grid-template-columns: 1fr; }
+    .process-steps { grid-template-columns: 1fr 1fr; }
+    .step::after { display: none; }
+    footer { padding: 32px 24px; flex-direction: column; gap: 16px; text-align: center; }
+    .cta-section { padding: 80px 24px; }
+    .form-wrap { padding: 28px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- EMBER PARTICLES -->
+<div class="ember-particle" style="left:15%;top:60%;animation-delay:0s;animation-duration:7s"></div>
+<div class="ember-particle" style="left:25%;top:70%;animation-delay:1.5s;animation-duration:5s"></div>
+<div class="ember-particle" style="left:80%;top:65%;animation-delay:3s;animation-duration:8s"></div>
+<div class="ember-particle" style="left:70%;top:75%;animation-delay:0.8s;animation-duration:6s"></div>
+<div class="ember-particle" style="left:50%;top:80%;animation-delay:2.2s;animation-duration:7s"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">PYRE<span>.</span></a>
+  <a href="#enquire" class="nav-cta">Send an enquiry</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+
+    <h1 class="hero-h1">YOUR BUSINESS<br>RUNS ON<br><em>MANUAL.</em><br>OURS DOESN'T.</h1>
+    <p class="hero-sub">
+      We build AI-powered systems that handle the work slowing you down — so your team can focus on the things only humans can do.
+    </p>
+    <div class="hero-actions">
+      <a href="#enquire" class="btn-primary"><span>Send an enquiry</span></a>
+      <div class="hero-scroll">Scroll</div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item"><span>✦</span>AI Automation</div>
+    <div class="marquee-item"><span>✦</span>Workflow Design</div>
+    <div class="marquee-item"><span>✦</span>AI Agents</div>
+    <div class="marquee-item"><span>✦</span>Systems Integration</div>
+    <div class="marquee-item"><span>✦</span>Process Audit</div>
+    <div class="marquee-item"><span>✦</span>UK Based</div>
+    <div class="marquee-item"><span>✦</span>AI Automation</div>
+    <div class="marquee-item"><span>✦</span>Workflow Design</div>
+    <div class="marquee-item"><span>✦</span>AI Agents</div>
+    <div class="marquee-item"><span>✦</span>Systems Integration</div>
+    <div class="marquee-item"><span>✦</span>Process Audit</div>
+    <div class="marquee-item"><span>✦</span>UK Based</div>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<section class="problem">
+  <div class="section-inner">
+    <div class="problem-grid">
+      <div class="reveal">
+    <div class="section-label reveal">What we do</div>
+        <h2 class="problem-h">LESS TIME ON<br>THE MUNDANE.<br><em>MORE MONEY</em><br>FROM THE WORK<br>THAT MATTERS.</h2>
+        <p class="problem-body">
+          We build the systems that run your business in the background. Communications, sales, operations, marketing, creative — you'd be surprised what's possible.
+        </p>
+      </div>
+      <ul class="pain-list reveal reveal-delay-1">
+        <li class="pain-item">
+          <span class="pain-num">01</span>
+          <span class="pain-text"><strong>Communications & Sales.</strong> Every lead, every follow-up, every customer touchpoint — responded to, nurtured, and converted.</span>
+        </li>
+        <li class="pain-item">
+          <span class="pain-num">02</span>
+          <span class="pain-text"><strong>Operations & Admin.</strong> Scheduling, reporting, documents, data. Handled with precision and at unmatched speed.</span>
+        </li>
+        <li class="pain-item">
+          <span class="pain-num">03</span>
+          <span class="pain-text"><strong>Marketing & Creative.</strong> Campaign-ready content, ad creative that converts, visuals indistinguishable from a five-figure agency shoot.</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services">
+  <div class="section-inner">
+    <div class="section-label reveal">What we do</div>
+    <div class="services-grid">
+      <div class="service-card reveal">
+        <svg class="service-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8 20 Q14 8 20 20 Q26 32 32 20" stroke="#E8430A" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+          <circle cx="32" cy="20" r="3" fill="#E8430A"/>
+          <circle cx="8" cy="20" r="3" fill="#E8430A" opacity="0.4"/>
+        </svg>
+        <div class="service-num">01</div>
+        <div class="service-title">AUTOMATION & WORKFLOWS</div>
+        <div class="service-desc">We map how your business moves and build systems around it. Whatever your stack, whatever your process — if it can be streamlined, we'll streamline it.</div>
+      </div>
+      <div class="service-card reveal reveal-delay-1">
+        <svg class="service-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="10" width="28" height="20" rx="3" stroke="#E8430A" stroke-width="1.8" fill="none"/>
+          <circle cx="20" cy="20" r="4" fill="#E8430A" opacity="0.6"/>
+          <path d="M14 20h2M24 20h2" stroke="#E8430A" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <div class="service-num">02</div>
+        <div class="service-title">AI AGENTS</div>
+        <div class="service-desc">Intelligent agents that handle conversations, qualify leads, and manage tasks — operating across your tools without you in the loop.</div>
+      </div>
+      <div class="service-card reveal reveal-delay-2">
+        <svg class="service-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10 30 L20 10 L30 30" stroke="#E8430A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <line x1="14" y1="23" x2="26" y2="23" stroke="#E8430A" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+        </svg>
+        <div class="service-num">03</div>
+        <div class="service-title">CONSULTANCY & STRATEGY</div>
+        <div class="service-desc">Not sure where to start? We'll look at your operation, find where the biggest gains are, and give you a clear plan. No jargon. No fluff. Just what's actually worth doing.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process">
+  <div class="section-inner">
+    <div class="section-label reveal">How it works</div>
+    <div class="process-steps reveal">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-title">You enquire</div>
+        <div class="step-body">Drop us a message. No pitch deck, no discovery call marathon. Tell us what's slowing you down.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-title">We scope it</div>
+        <div class="step-body">We map your current processes and identify exactly where automation gives you the biggest return.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-title">We build it</div>
+        <div class="step-body">Clean, tested systems built around your existing tools. No ripping anything out. No lengthy onboarding.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">04</div>
+        <div class="step-title">It runs</div>
+        <div class="step-body">You get your time back. The system handles the work. We stay available if anything needs adjusting.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA / ENQUIRY -->
+<section class="cta-section" id="enquire">
+  <div class="cta-inner">
+    <h2 class="cta-h reveal">READY TO<br>STOP <em>DOING</em><br>IT MANUALLY?</h2>
+    <p class="cta-sub reveal">Tell us what's eating your time. We'll come back to you within one working day with a straight answer on whether we can help.</p>
+    <div class="form-wrap reveal">
+      <div id="formFields">
+        <label class="form-label">Your name</label>
+        <input type="text" class="form-input" placeholder="Jane Smith" id="fname" name="name">
+        <label class="form-label">Business email</label>
+        <input type="email" class="form-input" placeholder="jane@yourbusiness.com" id="femail" name="email">
+        <label class="form-label">What's slowing you down?</label>
+        <textarea class="form-textarea" placeholder="Tell us about the repetitive tasks, the manual processes, the things you wish just ran themselves..." id="fmessage" name="message"></textarea>
+        <button class="form-submit" onclick="handleSubmit()">Send enquiry →</button>
+      </div>
+      <div class="form-success" id="formSuccess">
+        <div style="color:var(--ember);font-size:24px;margin-bottom:16px">✦</div>
+        Enquiry received. We'll be in touch within one working day.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">PYRE<span>.</span></div>
+  <div class="footer-copy">© 2026 PYRE — pyreai.co.uk</div>
+  <a href="mailto:hello@pyreai.co.uk" class="footer-link">hello@pyreai.co.uk</a>
+</footer>
+
+<script>
+  // CURSOR
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx+'px'; cursor.style.top = my+'px'; });
+  function animateRing() { rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12; ring.style.left = rx+'px'; ring.style.top = ry+'px'; requestAnimationFrame(animateRing); }
+  animateRing();
+  document.querySelectorAll('a, button, .service-card, .pain-item').forEach(el => {
+    el.addEventListener('mouseenter', () => { cursor.classList.add('hover'); ring.classList.add('hover'); });
+    el.addEventListener('mouseleave', () => { cursor.classList.remove('hover'); ring.classList.remove('hover'); });
+  });
+
+  // SCROLL REVEAL
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis'); });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // FORM
+  async function handleSubmit() {
+    const name = document.getElementById('fname').value.trim();
+    const email = document.getElementById('femail').value.trim();
+    const msg = document.getElementById('fmessage').value.trim();
+    if (!name || !email || !msg) return;
+    const btn = document.querySelector('.form-submit');
+    btn.textContent = 'Sending...';
+    btn.disabled = true;
+    try {
+      const res = await fetch('https://formspree.io/f/xdavedpj', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ name, email, message: msg })
+      });
+      if (res.ok) {
+        document.getElementById('formFields').style.display = 'none';
+        document.getElementById('formSuccess').style.display = 'block';
+      } else {
+        btn.textContent = 'Something went wrong — try again';
+        btn.disabled = false;
+      }
+    } catch(e) {
+      btn.textContent = 'Something went wrong — try again';
+      btn.disabled = false;
+    }
+  }
+
+  // SMOOTH SCROLL
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+    });
+  });
+</script>
+</body>
+</html>
